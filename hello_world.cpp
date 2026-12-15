@@ -18,21 +18,21 @@ struct Imagen {
   std::vector<double> pixeles;
 };
 
-Estado readCSV(std::vector<double> &datos_parseados, std::vector<Imagen> datos);
+Estado readCSV(std::vector<Imagen> &datos);
 
 int main() {
   std::vector<Imagen> datos;
-  std::vector<double> normalizados_255;
 
-  Estado vuelta = readCSV(normalizados_255, datos);
+  Estado vuelta = readCSV(datos);
   if (vuelta != Estado::exito) {
     return 1;
   }
   for (int i = 0; i < datos.size(); i++) {
+    std::cout << "Etiqueta: \n";
     std::cout << datos[i].etiqueta << std::endl;
-    std::cout << "Pixeles: \t";
+    std::cout << "Pixeles: ";
     for (double pixel : datos[i].pixeles) {
-      std::cout << pixel << std::endl;
+      std::cout << pixel << ", ";
     }
     std::cout << std::endl;
   }
@@ -40,8 +40,7 @@ int main() {
   return 0;
 }
 
-Estado readCSV(std::vector<double> &datos_parseados,
-               std::vector<Imagen> datos) {
+Estado readCSV(std::vector<Imagen> &datos) {
 
   int cont = 0;
 
@@ -63,20 +62,15 @@ Estado readCSV(std::vector<double> &datos_parseados,
 
     std::stringstream ss(linea);
     std::string valor;
-
+    Imagen aux;
+    std::getline(ss, valor, ',');
+    aux.etiqueta = std::stoi(valor);
     // recorremos todo el valor hasta alcanzar la primera coma
     while (std::getline(ss, valor, ',')) {
-      int contDeImagen = 0;
-      // creare una imagen aux
-      Imagen aux;
-      // metemos el primer valor en el vector
-      // significa que es la etiqueta
-      if (contDeImagen == 1)
-        aux.etiqueta = std::stoi(valor);
-
-      aux.pixeles.push_back(std::stod(valor));
-      datos.push_back(aux);
+      double valor_normalizado = std::stoi(valor);
+      aux.pixeles.push_back(valor_normalizado / 255);
     }
+    datos.push_back(aux);
     cont++;
   }
   archivo.close();
